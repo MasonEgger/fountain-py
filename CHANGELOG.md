@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A forced action line starts a new paragraph so its `!` survives a Fountain round trip even when it follows another action line (#9).
+
 ## [0.3.0] - 2026-10-11
 
 ### Added

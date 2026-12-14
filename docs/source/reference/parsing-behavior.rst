@@ -396,6 +396,10 @@ The Fountain format includes special syntax for forcing element types:
     >>> 'note that' in note.text
     True
 
+A forced action (``!text``) starts a new paragraph even when it immediately follows another action line.
+The Fountain renderer keeps the ``!`` on that paragraph.
+Ordinary action lines that immediately follow it without a blank line stay in the same paragraph.
+
 Notes: Inline Are Stripped, Standalone Are Kept
 -----------------------------------------------
 
