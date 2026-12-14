@@ -491,6 +491,8 @@ class FountainParser:
             if element:
                 if (
                     element.type == ElementType.ACTION
+                    # A forced line starts its own paragraph so it keeps its "!" when rendered.
+                    and not element.metadata.get("forced")
                     and not previous_line_was_blank
                     and self.current_line == self._action_last_line + 1
                     and self.elements

@@ -804,6 +804,34 @@ class TestSpecCompliance:
         assert reparsed.elements[0].type == ElementType.ACTION
         assert reparsed.elements[0].text == ".This looks like a scene heading"
 
+    def test_forced_action_after_a_cue_shaped_line_round_trips(self) -> None:
+        """Dropping the second line's ! would turn MARY^ and its action into dialogue."""
+        from fountain.renderer import FountainRenderer
+
+        renderer = FountainRenderer()
+        document = self.parser.parse("MARY^\n!forced")
+        rendered = renderer.render(document)
+        assert rendered == "MARY^\n\n!forced"
+
+        reparsed = self.parser.parse(rendered)
+        assert [(element.type, element.text) for element in reparsed.elements] == [
+            (ElementType.ACTION, "MARY^"),
+            (ElementType.ACTION, "forced"),
+        ]
+        assert renderer.render(reparsed) == rendered
+
+    def test_each_forced_action_starts_a_paragraph(self) -> None:
+        """An ordinary continuation still belongs to the most recent forced action."""
+        from fountain.renderer import FountainRenderer
+
+        document = self.parser.parse("!First\n!  **Second**\ncontinues here.")
+        first, second = document.elements
+        assert first.metadata["forced"] is True
+        assert second.metadata["forced"] is True
+        assert second.line_number == 2
+        assert second.text == "  Second\ncontinues here."
+        assert FountainRenderer().render(document) == "!First\n\n!  **Second**\ncontinues here."
+
     def test_forced_transition_round_trips(self) -> None:
         """A forced transition keeps its forced flag so it survives a Fountain round trip.
 

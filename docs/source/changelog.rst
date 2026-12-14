@@ -6,6 +6,14 @@ This file documents all notable changes to fountain-py.
 This changelog follows `Keep a Changelog <https://keepachangelog.com/en/1.0.0/>`_,
 and the project uses `Semantic Versioning <https://semver.org/spec/v2.0.0.html>`_.
 
+Unreleased
+----------
+
+Fixed
+~~~~~
+
+* A forced action line starts a new paragraph so its ``!`` survives a Fountain round trip even when it follows another action line (#9).
+
 Version 0.3.0: 2026-10-11
 -------------------------
 
