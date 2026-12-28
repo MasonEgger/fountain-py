@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Fountain output now adds `!` when a blank line would turn an action paragraph into a character cue, scene heading, or transition on the next parse (#10).
+
 ## [0.3.0] - 2026-10-11
 
 ### Added

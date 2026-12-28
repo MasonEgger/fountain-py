@@ -4,6 +4,8 @@
 Tests for the HTML renderer.
 """
 
+import pytest
+
 from fountain.document import FountainDocument
 from fountain.elements import ElementType, FormatSpan, FountainElement, MetadataValue
 from fountain.parser import FountainParser
@@ -805,6 +807,30 @@ class TestFountainRenderer:
         assert "!forced action" in fountain
         assert "@McCULLY" in fountain
         assert ">FORCED TRANSITION" in fountain
+
+    @pytest.mark.parametrize(
+        "action",
+        ["MARY^\nJOHN", "JOHN\nHello.", "  MARY (O.S.)\nHello.", "MARY(0:10)\nHi there.", "INT. CAR - DAY", "CUT TO:"],
+    )
+    def test_action_at_new_block_boundary(self, action: str) -> None:
+        """A blank line added after a synopsis must not turn action into another element."""
+        parser = FountainParser()
+        document = parser.parse(f"=\n{action}")
+        assert document.elements[1].type == ElementType.ACTION
+
+        rendered = self.renderer.render(document)
+        assert rendered.endswith(f"\n\n!{action}")
+        reparsed = parser.parse(rendered)
+        assert [(e.type, e.text) for e in reparsed.elements] == [
+            (ElementType.SYNOPSIS, ""),
+            (ElementType.ACTION, action),
+        ]
+        assert self.renderer.render(reparsed) == rendered
+
+    @pytest.mark.parametrize("action", ["MARY", "INT. CAR\nHe sits.", "JOHN\nMARY\nHello.", "She sits.\nHe waits."])
+    def test_unambiguous_action_keeps_no_marker(self, action: str) -> None:
+        document = FountainParser().parse(action)
+        assert self.renderer.render(document) == action
 
     def test_render_character_extensions(self) -> None:
         """Test character extensions render correctly."""

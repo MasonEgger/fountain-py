@@ -30,6 +30,7 @@ import html as html_module
 from typing import TYPE_CHECKING
 
 from fountain.elements import ElementType, FormatSpan, FormatType, FountainElement
+from fountain.parser import FountainParser
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -841,6 +842,25 @@ class FountainRenderer:
 
         return "\n".join(title_parts)
 
+    @staticmethod
+    def _needs_action_marker(text: str) -> bool:
+        """Check whether the new block boundary would change the opening line's type."""
+        first, newline, _ = text.partition("\n")
+        if not newline:
+            return bool(
+                FountainParser.SCENE_HEADING_PATTERN.match(first.strip())
+                or FountainParser.TRANSITION_PATTERN.match(first.lstrip())
+            )
+
+        # A cue also needs dialogue. Reuse the parser's lookahead for ambiguous
+        # paragraphs so e.g. JOHN followed by a rival cue stays unmarked.
+        if not any(pattern.match(first.strip()) for pattern in FountainParser.CUE_PATTERNS):
+            return False
+        # A leading synopsis puts the paragraph in the body, where a colon in
+        # a cue like MARY(0:10) cannot be mistaken for a title page field.
+        elements = FountainParser().parse(f"=\n\n{text}").elements
+        return len(elements) > 1 and elements[1].type == ElementType.CHARACTER
+
     def _render_element(self, element: FountainElement) -> str:
         """Render a single FountainElement as Fountain markup.
 
@@ -887,7 +907,7 @@ class FountainRenderer:
                     scene_text += f" #{element.metadata['scene_number']}#"
                 return scene_text
             case ElementType.ACTION:
-                return f"!{text}" if forced else text
+                return f"!{text}" if forced or self._needs_action_marker(text) else text
             case ElementType.CHARACTER:
                 char_text = text
                 if "extension" in element.metadata:

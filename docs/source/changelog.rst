@@ -6,6 +6,14 @@ This file documents all notable changes to fountain-py.
 This changelog follows `Keep a Changelog <https://keepachangelog.com/en/1.0.0/>`_,
 and the project uses `Semantic Versioning <https://semver.org/spec/v2.0.0.html>`_.
 
+Unreleased
+----------
+
+Fixed
+~~~~~
+
+* Fountain output now adds ``!`` when a blank line would turn an action paragraph into a character cue, scene heading, or transition on the next parse (#10).
+
 Version 0.3.0: 2026-10-11
 -------------------------
 
